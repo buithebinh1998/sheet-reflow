@@ -1,0 +1,6 @@
+node_modules
+dist
+# personal score screenshots used as local test fixtures — never commit
+tests/fixtures/*.PNG
+tests/fixtures/*.png
+tests/debug

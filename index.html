@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Turn phone screenshots of piano sheet music into a printable A4 PDF with 4 bars per line." />
+    <title>Sheet Reflow</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎼</text></svg>" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>Sheet Reflow</h1>
+        <p>Phone screenshots of piano music → printable A4 PDF, 4 bars per line. Everything stays on your device.</p>
+      </header>
+
+      <section class="card">
+        <label id="drop-zone" class="drop-zone">
+          <input id="file-input" type="file" accept="image/*" multiple hidden />
+          <strong>Choose screenshots</strong>
+          <span>or drop them here — in page order (sorted by file name)</span>
+        </label>
+        <ul id="shot-list" class="shot-list" aria-label="Screenshots in page order"></ul>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="result" class="card" hidden>
+        <label class="field">
+          <span>Title (optional — replaces the title from the first screenshot)</span>
+          <input id="title-input" type="text" placeholder="e.g. Fifty Years Later" autocomplete="off" />
+        </label>
+        <details id="review">
+          <summary id="review-summary">Check barlines</summary>
+          <p class="hint">Red = barline. Tap a red line to remove it, tap between notes to add a missing one.</p>
+          <div id="review-list" class="review-list"></div>
+        </details>
+        <div id="pages" class="pages" aria-label="A4 page preview"></div>
+      </section>
+    </main>
+
+    <footer class="action-bar" id="action-bar" hidden>
+      <span id="page-count"></span>
+      <button id="download" type="button" class="primary">Download PDF</button>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
