@@ -89,7 +89,7 @@ export async function addFiles(files: File[]): Promise<void> {
   state.busy = false;
   await reanalyze();
   if (failed.length) {
-    state.error = `Could not read: ${failed.join(', ')}` + (state.error ? ` — ${state.error}` : '');
+    state.error = `Không đọc được: ${failed.join(', ')}` + (state.error ? ` — ${state.error}` : '');
     emit();
   }
 }

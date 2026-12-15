@@ -67,7 +67,7 @@ export function titleFromImage(image: GrayImage, mmPerPx: number): TitleBlock {
  */
 export function reflowScore(a: ScoreAnalysis, config: LayoutConfig = DEFAULT_LAYOUT, titleOverride?: GrayImage | null): ReflowResult {
   const bars = buildBarTiles(a.systems, a.inks);
-  if (bars.length === 0) throw new Error('No bars found');
+  if (bars.length === 0) throw new Error('Không tìm thấy ô nhịp nào');
   const firstHeader = buildHeaderTile(a.systems[0], a.inks[0], true);
   const refSys = a.systems[Math.min(1, a.systems.length - 1)];
   const header = buildHeaderTile(refSys, a.inks[refSys.imageIndex], a.systems.length === 1);

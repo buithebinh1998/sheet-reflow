@@ -1,52 +1,59 @@
 # Sheet Reflow
 
-Turn phone screenshots of piano sheet music (2 bars per line) into a printable **A4 PDF with 4 bars per line** at normal reading size.
+Chuyển ảnh chụp màn hình sheet nhạc piano trên điện thoại (2 ô nhịp mỗi dòng) thành **file PDF khổ A4, 4 ô nhịp mỗi dòng**, cỡ chữ nhạc dễ đọc khi in.
 
-Runs entirely in the browser — screenshots never leave your device. No note recognition: bars are cut out of the screenshots and re-arranged, so the notes are exactly what the app showed.
+Dùng thử: **https://buithebinh1998.github.io/sheet-reflow/**
 
-## Use
+Mọi thứ chạy ngay trong trình duyệt, ảnh không bao giờ rời khỏi máy của bạn. Công cụ không "đọc" nốt nhạc: nó cắt từng ô nhịp từ ảnh rồi sắp xếp lại, nên nốt nhạc giữ nguyên y như ứng dụng hiển thị.
 
-1. Choose (or drop) the screenshots of one piece, first page first. Files are sorted by name.
-2. Check the preview. If a bar looks wrong, open **Check barlines**: tap a red line to remove it, tap between notes to add a missing barline.
-3. Optional: type a title to replace the one taken from the first screenshot.
-4. **Download PDF** (on iPhone this opens the share sheet → Save to Files / Print).
+## Cách dùng
 
-Supported input: clean digital screenshots of a grand staff (treble + bass), as produced by the score app the tool was built for. Other apps may work; camera photos of paper will not.
+1. Chọn (hoặc kéo thả) các ảnh chụp màn hình của một bài, trang đầu tiên trước. Ảnh được sắp xếp theo tên file.
+2. Xem bản xem trước. Nếu một ô nhịp bị sai, mở **Kiểm tra vạch nhịp**: chạm vào vạch đỏ để xoá, chạm vào giữa các nốt để thêm vạch bị thiếu.
+3. Không bắt buộc: nhập tên bài để thay cho tên lấy từ ảnh đầu tiên.
+4. Bấm **Tải PDF** (trên iPhone sẽ mở bảng chia sẻ → Lưu vào Tệp / In).
 
-## How it works
+**Thêm vào màn hình chính (iPhone):** mở link bằng Safari → nút Chia sẻ → *Thêm vào MH chính*.
 
-| Step | Module |
+Ảnh đầu vào phù hợp: ảnh chụp màn hình rõ nét của khuông nhạc piano (khoá Sol + khoá Fa) từ ứng dụng nhạc mà công cụ được làm cho. Ứng dụng khác có thể dùng được; ảnh chụp giấy bằng camera thì không.
+
+## Cách hoạt động
+
+| Bước | Module |
 |---|---|
-| Ink mask (coloured cursor/UI ignored) | `src/core/ink-image-from-rgba.ts` |
-| Staff lines → staves → piano systems | `src/core/find-staves.ts`, `detect-image-systems.ts` |
-| Barlines (full-height vertical lines) | `src/core/find-barlines.ts` |
-| Clef / key / time-signature width (systems compared to each other) | `src/core/assign-header-ends.ts` |
-| Bars → tiles with ink reach + stretchable white space | `src/core/build-bar-tiles.ts`, `measure-slice.ts` |
-| 4 bars per line (3 if the staff would get < 6 mm), justify, paginate (never split a line) | `src/core/plan-systems.ts`, `paginate-systems.ts` |
-| Composite lines, repaint staff lines, PDF | `src/render/*` |
-| UI | `src/ui/*`, `src/main.ts` |
+| Lọc mực (bỏ con trỏ màu xanh / giao diện có màu) | `src/core/ink-image-from-rgba.ts` |
+| Dòng kẻ khuông → khuông nhạc → hệ khuông piano | `src/core/find-staves.ts`, `detect-image-systems.ts` |
+| Vạch nhịp (đường dọc chạy hết chiều cao) | `src/core/find-barlines.ts` |
+| Độ rộng khoá / hoá biểu / số chỉ nhịp (so sánh các dòng với nhau) | `src/core/assign-header-ends.ts` |
+| Cắt ô nhịp + đo nốt cao/thấp + khoảng trắng co giãn được | `src/core/build-bar-tiles.ts`, `measure-slice.ts` |
+| 4 ô nhịp mỗi dòng (3 nếu khuông nhỏ hơn 6 mm), canh đều, chia trang (không bao giờ cắt đôi một dòng) | `src/core/plan-systems.ts`, `paginate-systems.ts` |
+| Ghép dòng, vẽ lại dòng kẻ khuông, xuất PDF | `src/render/*` |
+| Giao diện | `src/ui/*`, `src/main.ts` |
 
-Layout rules live in `src/core/layout-config.ts` (staff 7 mm target / 6 mm minimum, margins, bars per line).
+Quy tắc dàn trang nằm trong `src/core/layout-config.ts` (khuông 7 mm mục tiêu / tối thiểu 6 mm, lề, số ô nhịp mỗi dòng).
 
-## Develop
+## Phát triển
 
-Requires Node 26 (pinned in `.node-version`; with [fnm](https://github.com/Schniz/fnm): `fnm use`).
+Cần Node 26 (ghi trong `.node-version`; dùng [fnm](https://github.com/Schniz/fnm): `fnm use`).
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
 npm test         # vitest
-npm run build    # static site in dist/
+npm run build    # trang tĩnh trong dist/
 ```
 
-Sample-screenshot tests need `tests/fixtures/IMG_0563.PNG … IMG_0567.PNG` (personal score, gitignored); without them those tests are skipped. `tests/debug/*` holds local scripts that render systems/PDF to `tests/debug/out/` for eyeballing (`npx vitest run tests/debug`).
+Các test dùng ảnh mẫu cần `tests/fixtures/IMG_0563.PNG … IMG_0567.PNG` (bản nhạc cá nhân, không đưa lên git); nếu thiếu, các test đó tự bỏ qua. `tests/debug/*` là script cục bộ xuất ảnh/PDF ra `tests/debug/out/` để kiểm tra bằng mắt.
 
-## Deploy
+Icon: sửa `public/icon.svg`, rồi tạo lại `icon-512.png`, `icon-192.png`, `apple-touch-icon.png` (180×180, nền không trong suốt).
 
-Push to `main` on GitHub with Pages enabled (Settings → Pages → Source: GitHub Actions). `.github/workflows/deploy-pages.yml` tests, builds and publishes `dist/`.
+## Triển khai
 
-## Known limits
+Push lên nhánh `main`: GitHub Actions (`.github/workflows/deploy-pages.yml`) chạy test, build và đăng `dist/` lên GitHub Pages.
 
-- Ties/slurs crossing a new line break end with a hard edge.
-- Key-signature or clef changes in the middle of a piece are not handled specially.
-- Screenshots from different devices (different staff sizes) in one PDF are not rescaled.
+## Giới hạn đã biết
+
+- Dấu nối / luyến kéo qua chỗ xuống dòng mới sẽ bị cắt thẳng.
+- Đổi hoá biểu hoặc khoá giữa bài chưa được xử lý riêng.
+- Ảnh chụp từ các thiết bị khác nhau (cỡ khuông khác nhau) trong cùng một PDF không được co về cùng tỉ lệ.
+- Đổi thứ tự ảnh sẽ làm mất các chỉnh sửa vạch nhịp — hãy sửa vạch nhịp sau cùng.

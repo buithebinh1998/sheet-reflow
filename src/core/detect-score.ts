@@ -10,7 +10,7 @@ export function detectScore(images: InkImage[]): GrandSystem[] {
   const systems: GrandSystem[] = [];
   images.forEach((img, i) => {
     const found = detectImageSystems(img, i);
-    if (found.length === 0) throw new Error(`No piano music found in image ${i + 1}`);
+    if (found.length === 0) throw new Error(`Không tìm thấy nhạc piano trong ảnh ${i + 1}`);
     systems.push(...found);
   });
   assignHeaderEnds(systems, images);

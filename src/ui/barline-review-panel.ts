@@ -49,19 +49,25 @@ function reviewCanvas(s: AppState, imageIndex: number, onMessage: (m: string) =>
     const x = ((e.clientX - rect.left) / rect.width) * shot.width;
     const y = ((e.clientY - rect.top) / rect.height) * shot.height;
     const res = toggleBarline(imageIndex, x, y);
-    if (res === 'locked') onMessage('The start of a line and its last barline cannot be changed.');
-    else if (res === null) onMessage('Tap inside a line of music.');
+    if (res === 'locked') onMessage('Không thể sửa phần đầu dòng và vạch nhịp cuối dòng.');
+    else if (res === null) onMessage('Hãy chạm vào bên trong một dòng nhạc.');
   });
   return canvas;
+}
+
+/** "Kiểm tra vạch nhịp — tìm thấy N ô nhịp trong M dòng" (shared with main.ts). */
+export function reviewSummaryText(s: AppState): string {
+  if (!s.analysis || !s.result) return 'Kiểm tra vạch nhịp';
+  return `Kiểm tra vạch nhịp — tìm thấy ${s.result.bars.length} ô nhịp trong ${s.analysis.systems.length} dòng`;
 }
 
 export function renderBarlineReview(container: HTMLElement, summary: HTMLElement, s: AppState, onMessage: (m: string) => void): void {
   if (!s.analysis || !s.result) {
     container.replaceChildren();
-    summary.textContent = 'Check barlines';
+    summary.textContent = 'Kiểm tra vạch nhịp';
     return;
   }
   for (const url of imageCache.keys()) if (!s.shots.some((sh) => sh.url === url)) imageCache.delete(url);
-  summary.textContent = `Check barlines — found ${s.result.bars.length} bars in ${s.analysis.systems.length} lines`;
+  summary.textContent = reviewSummaryText(s);
   container.replaceChildren(...s.shots.map((_, i) => reviewCanvas(s, i, onMessage)));
 }

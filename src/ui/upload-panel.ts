@@ -41,16 +41,16 @@ export function renderShotList(list: HTMLElement, s: AppState): void {
       li.className = 'shot';
       const img = document.createElement('img');
       img.src = shot.url;
-      img.alt = `Screenshot ${i + 1}`;
+      img.alt = `Ảnh ${i + 1}`;
       const label = document.createElement('span');
       label.className = 'shot-label';
       label.textContent = `${i + 1}`;
       const controls = document.createElement('div');
       controls.className = 'shot-controls';
       controls.append(
-        button('←', 'Move earlier', () => void moveShot(i, -1), i === 0 || s.busy),
-        button('→', 'Move later', () => void moveShot(i, 1), i === s.shots.length - 1 || s.busy),
-        button('✕', 'Remove', () => void removeShot(i), s.busy),
+        button('←', 'Chuyển lên trước', () => void moveShot(i, -1), i === 0 || s.busy),
+        button('→', 'Chuyển ra sau', () => void moveShot(i, 1), i === s.shots.length - 1 || s.busy),
+        button('✕', 'Xoá', () => void removeShot(i), s.busy),
       );
       li.append(img, label, controls);
       return li;

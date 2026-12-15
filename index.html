@@ -1,47 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Turn phone screenshots of piano sheet music into a printable A4 PDF with 4 bars per line." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f4fd1" />
+    <meta name="description" content="Chuyển ảnh chụp màn hình sheet nhạc piano trên điện thoại thành file PDF khổ A4 để in, 4 ô nhịp mỗi dòng." />
     <title>Sheet Reflow</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎼</text></svg>" />
+    <!-- browser tab -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <!-- iPhone / iPad "Add to Home Screen" only uses a PNG apple-touch-icon -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Sheet Reflow" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Android / Chrome install icon + name -->
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <main class="app">
       <header class="hero">
         <h1>Sheet Reflow</h1>
-        <p>Phone screenshots of piano music → printable A4 PDF, 4 bars per line. Everything stays on your device.</p>
+        <p>Ảnh chụp sheet nhạc piano trên điện thoại → PDF khổ A4 để in, 4 ô nhịp mỗi dòng. Mọi thứ được xử lý ngay trên máy của bạn, không tải ảnh lên đâu cả.</p>
       </header>
 
       <section class="card">
         <label id="drop-zone" class="drop-zone">
           <input id="file-input" type="file" accept="image/*" multiple hidden />
-          <strong>Choose screenshots</strong>
-          <span>or drop them here — in page order (sorted by file name)</span>
+          <strong>Chọn ảnh chụp màn hình</strong>
+          <span>hoặc kéo thả vào đây — theo thứ tự trang (sắp xếp theo tên file)</span>
         </label>
-        <ul id="shot-list" class="shot-list" aria-label="Screenshots in page order"></ul>
+        <ul id="shot-list" class="shot-list" aria-label="Ảnh chụp theo thứ tự trang"></ul>
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
 
       <section id="result" class="card" hidden>
         <label class="field">
-          <span>Title (optional — replaces the title from the first screenshot)</span>
-          <input id="title-input" type="text" placeholder="e.g. Fifty Years Later" autocomplete="off" />
+          <span>Tên bài (không bắt buộc — thay cho tên lấy từ ảnh đầu tiên)</span>
+          <input id="title-input" type="text" placeholder="VD: Fifty Years Later" autocomplete="off" />
         </label>
         <details id="review">
-          <summary id="review-summary">Check barlines</summary>
-          <p class="hint">Red = barline. Tap a red line to remove it, tap between notes to add a missing one.</p>
+          <summary id="review-summary">Kiểm tra vạch nhịp</summary>
+          <p class="hint">Màu đỏ = vạch nhịp. Chạm vào vạch đỏ để xoá, chạm vào giữa các nốt để thêm vạch bị thiếu.</p>
           <div id="review-list" class="review-list"></div>
         </details>
-        <div id="pages" class="pages" aria-label="A4 page preview"></div>
+        <div id="pages" class="pages" aria-label="Xem trước trang A4"></div>
       </section>
     </main>
 
     <footer class="action-bar" id="action-bar" hidden>
       <span id="page-count"></span>
-      <button id="download" type="button" class="primary">Download PDF</button>
+      <button id="download" type="button" class="primary">Tải PDF</button>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

@@ -1,6 +1,6 @@
 import './ui/styles.css';
 import { getState, setTitleText, subscribe, type AppState } from './ui/app-state';
-import { renderBarlineReview } from './ui/barline-review-panel';
+import { renderBarlineReview, reviewSummaryText } from './ui/barline-review-panel';
 import { downloadPdf, pdfFileName } from './ui/download-pdf';
 import { renderPagePreview } from './ui/page-preview-panel';
 import { renderShotList, setupUpload } from './ui/upload-panel';
@@ -22,10 +22,10 @@ function flash(message: string): void {
 }
 
 function statusText(s: AppState): string {
-  if (s.busy) return 'Working…';
+  if (s.busy) return 'Đang xử lý…';
   if (s.error) return `⚠ ${s.error}`;
-  if (!s.result) return s.shots.length ? '' : 'Add the screenshots of one piece, first page first.';
-  return `${s.result.bars.length} bars → ${s.result.plans.length} lines on ${s.result.pages.length} A4 page${s.result.pages.length > 1 ? 's' : ''}.`;
+  if (!s.result) return s.shots.length ? '' : 'Thêm ảnh chụp màn hình của một bài nhạc, trang đầu tiên trước.';
+  return `${s.result.bars.length} ô nhịp → ${s.result.plans.length} dòng trên ${s.result.pages.length} trang A4.`;
 }
 
 // Heavy panels re-render only when their input changed (iOS caps total canvas memory).
@@ -49,8 +49,8 @@ function render(s: AppState): void {
   actionBar.hidden = !hasResult;
   if (!hasResult) return;
   const pages = s.result!.pages.length;
-  $('review-summary').textContent = `Check barlines — found ${s.result!.bars.length} bars in ${s.analysis!.systems.length} lines`;
-  $('page-count').textContent = `${pages} page${pages > 1 ? 's' : ''}`;
+  $('review-summary').textContent = reviewSummaryText(s);
+  $('page-count').textContent = `${pages} trang`;
   if (previewFor !== s.result) {
     previewFor = s.result;
     renderPagePreview($('pages'), s.result);
@@ -73,13 +73,13 @@ downloadBtn.addEventListener('click', async () => {
   const r = getState().result;
   if (!r) return;
   downloadBtn.disabled = true;
-  downloadBtn.textContent = 'Preparing…';
+  downloadBtn.textContent = 'Đang tạo…';
   try {
     await downloadPdf(r, pdfFileName(titleInput.value));
   } catch (e) {
-    flash(`PDF failed: ${e instanceof Error ? e.message : String(e)}`);
+    flash(`Tạo PDF thất bại: ${e instanceof Error ? e.message : String(e)}`);
   } finally {
     downloadBtn.disabled = false;
-    downloadBtn.textContent = 'Download PDF';
+    downloadBtn.textContent = 'Tải PDF';
   }
 });
