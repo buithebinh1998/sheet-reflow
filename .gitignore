@@ -4,3 +4,6 @@ dist
 tests/fixtures/*.PNG
 tests/fixtures/*.png
 tests/debug
+
+# local planning notes (contain machine paths)
+plans/

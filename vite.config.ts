@@ -1,5 +1,4 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // base './' so the built site works from any GitHub Pages sub-path.
 export default defineConfig({

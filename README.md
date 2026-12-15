@@ -30,7 +30,7 @@ Layout rules live in `src/core/layout-config.ts` (staff 7 mm target / 6 mm minim
 
 ## Develop
 
-Requires Node 16+.
+Requires Node 26 (pinned in `.node-version`; with [fnm](https://github.com/Schniz/fnm): `fnm use`).
 
 ```bash
 npm install

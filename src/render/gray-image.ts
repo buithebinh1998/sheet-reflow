@@ -41,7 +41,7 @@ export function cropGray(src: GrayImage, x: number, y: number, w: number, h: num
 }
 
 /** Expand to RGBA (for canvas ImageData / PNG encoders). */
-export function grayToRgba(img: GrayImage): Uint8ClampedArray {
+export function grayToRgba(img: GrayImage): Uint8ClampedArray<ArrayBuffer> {
   const rgba = new Uint8ClampedArray(img.width * img.height * 4);
   for (let i = 0, p = 0; i < img.data.length; i++, p += 4) {
     rgba[p] = rgba[p + 1] = rgba[p + 2] = img.data[i];
