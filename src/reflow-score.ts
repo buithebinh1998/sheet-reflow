@@ -70,8 +70,13 @@ export function reflowScore(a: ScoreAnalysis, config: LayoutConfig = DEFAULT_LAY
   if (bars.length === 0) throw new Error('Không tìm thấy ô nhịp nào');
   const firstHeader = buildHeaderTile(a.systems[0], a.inks[0], true);
   const refSys = a.systems[Math.min(1, a.systems.length - 1)];
-  const header = buildHeaderTile(refSys, a.inks[refSys.imageIndex], a.systems.length === 1);
-  const plans = planSystems(bars, firstHeader, header, config);
+  // each line repeats the clef / key of its first bar's source line; the first source line
+  // would repeat the time signature, so its later bars borrow the second line's header
+  const headerFor = (bar: BarTile) => {
+    const sys = bar.system === a.systems[0] ? refSys : bar.system;
+    return buildHeaderTile(sys, a.inks[sys.imageIndex], a.systems.length === 1);
+  };
+  const plans = planSystems(bars, firstHeader, headerFor, config);
 
   const mmPerPx = plans[0].mmPerPx;
   const title = titleOverride === undefined ? titleFromScreenshot(a, mmPerPx) : titleOverride && titleFromImage(titleOverride, mmPerPx);

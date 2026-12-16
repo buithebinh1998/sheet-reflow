@@ -19,6 +19,8 @@ export interface SystemSlice {
   system: GrandSystem;
   xa: number;
   xb: number;
+  /** last source row of the treble part; rows below belong to the bass part */
+  splitY: number;
   reach: InkReach;
   emptyRuns: EmptyRun[];
 }
@@ -30,8 +32,10 @@ export interface BarTile extends SystemSlice {
   /** barline columns at the right edge */
   barlineXa: number;
   barlineXb: number;
-  /** grand-staff barline continues through the gap (false for the final thin+thick barline) */
+  /** barline continues through the gap (false for final barlines drawn per staff) */
   barlineThroughGap: boolean;
+  /** opening repeat barline at the left edge (right after the source header) */
+  openingLine?: { xa: number; xb: number };
 }
 
 /** Brace + start line + clef (+ key / time signature) at the start of a system. */
@@ -43,6 +47,9 @@ export interface HeaderTile extends SystemSlice {
   startLineXb: number;
   /** hide rows higher than this many px above the treble top (source bar numbers) */
   maskAbove: number | null;
+  /** from this column on (right of any bar number) ink up to `clefMarkAbove` px is kept: the "8" on an octave clef */
+  clefMarkXa: number;
+  clefMarkAbove: number;
 }
 
 export function sliceWidth(slice: SystemSlice): number {

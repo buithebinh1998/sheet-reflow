@@ -55,13 +55,14 @@ function fitSystem(header: HeaderTile, bars: BarTile[], c: LayoutConfig, isLast:
 /**
  * Break bars into systems: `barsPerSystem` per line, falling back to fewer bars only when
  * the staff would otherwise shrink below `minStaffMm`.
- * `firstHeader` (with time signature) starts line 1, `header` every other line.
+ * `firstHeader` (with time signature) starts line 1; `headerFor` gives the header of every
+ * other line from its first bar, so clef changes within the piece are kept.
  */
-export function planSystems(bars: BarTile[], firstHeader: HeaderTile, header: HeaderTile, c: LayoutConfig): SystemPlan[] {
+export function planSystems(bars: BarTile[], firstHeader: HeaderTile, headerFor: (firstBar: BarTile) => HeaderTile, c: LayoutConfig): SystemPlan[] {
   const plans: SystemPlan[] = [];
   let i = 0;
   while (i < bars.length) {
-    const h = plans.length === 0 ? firstHeader : header;
+    const h = plans.length === 0 ? firstHeader : headerFor(bars[i]);
     let plan: SystemPlan | undefined;
     for (let n = Math.min(c.barsPerSystem, bars.length - i); n >= 1 && !plan; n--) {
       plan = fitSystem(h, bars.slice(i, i + n), c, i + n >= bars.length);

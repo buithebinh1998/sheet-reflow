@@ -13,7 +13,7 @@ describe.skipIf(!hasSampleFixtures)('layout of the sample score', () => {
     const bars = buildBarTiles(systems, images);
     const first = buildHeaderTile(systems[0], images[0], true);
     const rest = buildHeaderTile(systems[1], images[systems[1].imageIndex], false);
-    const plans = planSystems(bars, first, rest, C);
+    const plans = planSystems(bars, first, () => rest, C);
     return { plans, pages: paginateSystems(plans, 22, C) };
   };
 

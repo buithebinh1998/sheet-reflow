@@ -74,7 +74,7 @@ describe('planColumnSegments (synthetic, no fixtures)', () => {
   // width the renderer can't draw (dense lines used to end short of the planned width).
   it('dense line without empty runs: planned width equals drawn width', () => {
     const dense = syntheticBars(sys, [200, 200, 200, 200], 0);
-    const [plan] = planSystems(dense, header, header, DEFAULT_LAYOUT);
+    const [plan] = planSystems(dense, header, () => header, DEFAULT_LAYOUT);
     expect(plan.adjustPx).toBe(0);
     expect(plannedWidthPx(plan) * plan.mmPerPx).toBeCloseTo(plan.widthMm, 6);
   });

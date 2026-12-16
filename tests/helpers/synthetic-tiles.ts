@@ -36,12 +36,15 @@ export function syntheticHeader(sys: GrandSystem, width = 60): HeaderTile {
     system: sys,
     xa: 0,
     xb: width - 1,
+    splitY: sys.splitY,
     reach: REACH,
     emptyRuns: [],
     braceXb: 9,
     startLineXa: 10,
     startLineXb: 11,
     maskAbove: null,
+    clefMarkXa: 20,
+    clefMarkAbove: 25,
   };
 }
 
@@ -61,6 +64,7 @@ export function syntheticBars(sys: GrandSystem, widths: number[], runLen = 0, fr
       number: i + 1,
       xa,
       xb,
+      splitY: sys.splitY,
       reach: REACH,
       emptyRuns,
       barlineXa: xb - 1,

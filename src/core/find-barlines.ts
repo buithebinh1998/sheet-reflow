@@ -27,8 +27,13 @@ export function isBarlineColumn(img: InkImage, x: number, treble: Staff, bass: S
   return (
     columnCoverage(img, x, treble.top, treble.bottom) >= STAFF_COVERAGE &&
     columnCoverage(img, x, bass.top, bass.bottom) >= STAFF_COVERAGE &&
-    (allowOpenGap || columnCoverage(img, x, treble.bottom, bass.top) >= GAP_COVERAGE)
+    (allowOpenGap || crossesStaffGap(img, x, treble, bass))
   );
+}
+
+/** Is the line at column x drawn through the gap between the staves? */
+export function crossesStaffGap(img: InkImage, x: number, treble: Staff, bass: Staff): boolean {
+  return columnCoverage(img, x, treble.bottom, bass.top) >= GAP_COVERAGE;
 }
 
 /** Raw vertical line groups (adjacent barline columns merged), left to right. */

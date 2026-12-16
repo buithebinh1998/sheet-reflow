@@ -24,6 +24,7 @@ const isHeader = (sl: SystemSlice): sl is HeaderTile => 'braceXb' in sl;
 function isGapLineColumn(sl: SystemSlice, sx: number): boolean {
   if (isHeader(sl)) return sx >= sl.startLineXa && sx <= sl.startLineXb;
   const bar = sl as BarTile;
+  if (bar.openingLine && sx >= bar.openingLine.xa && sx <= bar.openingLine.xb) return true;
   return bar.barlineThroughGap && sx >= bar.barlineXa && sx <= bar.barlineXb;
 }
 
@@ -46,7 +47,11 @@ export function composeSystemImage(plan: SystemPlan, sources: GrayImage[], showB
     const src = sources[sys.imageIndex];
     const tTop = Math.round(sys.treble.top);
     const bTop = Math.round(sys.bass.top);
-    const rowMin = isHeader(sl) && sl.maskAbove !== null ? Math.max(sys.inkTop, Math.round(sys.treble.top - sl.maskAbove)) : sys.inkTop;
+    const rowMinAt = (sx: number): number => {
+      if (!isHeader(sl) || sl.maskAbove === null) return sys.inkTop;
+      const above = sx >= sl.clefMarkXa ? sl.clefMarkAbove : sl.maskAbove;
+      return Math.max(sys.inkTop, Math.round(sys.treble.top - above));
+    };
     const outLen = seg.outXb - seg.outXa;
     const srcLen = seg.srcXb - seg.srcXa + 1;
     // brace: source rows [tTop - s, bBottom + s] -> output rows [trebleTop - s, bassBottom + s]
@@ -57,6 +62,7 @@ export function composeSystemImage(plan: SystemPlan, sources: GrayImage[], showB
 
     for (let ox = seg.outXa; ox < seg.outXb; ox++) {
       const sx = seg.resample ? seg.srcXa + Math.floor(((ox - seg.outXa) * srcLen) / outLen) : seg.srcXa + (ox - seg.outXa);
+      const rowMin = rowMinAt(sx);
       const brace = isHeader(sl) && sx <= sl.braceXb;
       for (let oy = 0; oy < g.height; oy++) {
         let sy: number;
@@ -66,10 +72,10 @@ export function composeSystemImage(plan: SystemPlan, sources: GrayImage[], showB
           sy = Math.round(braceSrcA + t * braceSrcLen);
         } else if (oy < g.splitY) {
           sy = oy - g.trebleTop + tTop;
-          if (sy < rowMin || sy > sys.splitY) continue;
+          if (sy < rowMin || sy > sl.splitY) continue;
         } else {
           sy = oy - g.bassTop + bTop;
-          if (sy <= sys.splitY || sy > sys.inkBottom) continue;
+          if (sy <= sl.splitY || sy > sys.inkBottom) continue;
         }
         if (sy >= 0 && sy < src.height) out.data[oy * width + ox] = src.data[sy * src.width + sx];
       }

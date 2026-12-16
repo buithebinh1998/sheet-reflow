@@ -54,6 +54,6 @@ Push lên nhánh `main`: GitHub Actions (`.github/workflows/deploy-pages.yml`) c
 ## Giới hạn đã biết
 
 - Dấu nối / luyến kéo qua chỗ xuống dòng mới sẽ bị cắt thẳng.
-- Đổi hoá biểu hoặc khoá giữa bài chưa được xử lý riêng.
+- Mỗi dòng dùng khoá / hoá biểu của ô nhịp đầu dòng đó; đổi hoá biểu đúng chỗ bị ghép vào giữa dòng thì chỉ có ký hiệu báo trước (nếu ảnh gốc có).
 - Ảnh chụp từ các thiết bị khác nhau (cỡ khuông khác nhau) trong cùng một PDF không được co về cùng tỉ lệ.
 - Đổi thứ tự ảnh sẽ làm mất các chỉnh sửa vạch nhịp — hãy sửa vạch nhịp sau cùng.

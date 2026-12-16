@@ -1,5 +1,5 @@
 import type { EmptyRun, InkReach } from './bar-tile-types';
-import { rowHasInk } from './measure-system-extents';
+import { findSplitRow, rowHasInk } from './measure-system-extents';
 import { columnHasContent } from './staff-column-ink';
 import { systemSpacing, type GrandSystem, type InkImage } from './score-geometry-types';
 
@@ -12,10 +12,21 @@ function firstInkRow(img: InkImage, from: number, to: number, step: 1 | -1, xa: 
 }
 
 /**
+ * Row separating treble and bass ink of columns xa..xb. Normally the system's split row; when
+ * low treble and high bass notes of different bars overlap in height, that row cuts through
+ * ink and the slice gets its own one.
+ */
+export function sliceSplitRow(img: InkImage, sys: GrandSystem, xa: number, xb: number): number {
+  return rowHasInk(img, sys.splitY, xa, xb) ? findSplitRow(img, sys.treble, sys.bass, xa, xb) : sys.splitY;
+}
+
+/**
  * How far ink of columns xa..xb reaches beyond the staves.
  * `maskAbove` (px) ignores rows higher than that above the treble top (bar numbers).
  */
-export function measureReach(img: InkImage, sys: GrandSystem, xa: number, xb: number, maskAbove: number | null = null): InkReach {
+export function measureReach(
+  img: InkImage, sys: GrandSystem, xa: number, xb: number, splitY: number, maskAbove: number | null = null,
+): InkReach {
   const { treble, bass } = sys;
   const tTopRow = treble.lines[0].y0 - 2;
   const tBottomRow = treble.lines[4].y1 + 2;
@@ -23,8 +34,8 @@ export function measureReach(img: InkImage, sys: GrandSystem, xa: number, xb: nu
   const bBottomRow = bass.lines[4].y1 + 2;
   const above = maskAbove === null ? sys.inkTop : Math.max(sys.inkTop, Math.round(treble.top - maskAbove));
   const up = firstInkRow(img, above, tTopRow, 1, xa, xb);
-  const tDown = firstInkRow(img, sys.splitY, tBottomRow, -1, xa, xb);
-  const bUp = firstInkRow(img, sys.splitY + 1, bTopRow, 1, xa, xb);
+  const tDown = firstInkRow(img, splitY, tBottomRow, -1, xa, xb);
+  const bUp = firstInkRow(img, splitY + 1, bTopRow, 1, xa, xb);
   const down = firstInkRow(img, sys.inkBottom, bBottomRow, -1, xa, xb);
   return {
     trebleAbove: up === null ? 0 : treble.top - up,

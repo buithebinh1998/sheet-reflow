@@ -29,21 +29,41 @@ export function scanInkExtent(
   return last;
 }
 
-/** Row between the two staves with the least ink (ties -> closest to the middle). */
+/** Blank bands separated by less ink than this (× s) belong together: only a dot (ộ, ạ) is between. */
+const DOT_HEIGHT_SPACES = 0.4;
+
+/**
+ * Row between the two staves with the least ink: the blank band closest to the middle, cut
+ * at its center. Where a lyric's dot below splits that band, the taller part wins, so the
+ * dot stays with its letter.
+ */
 export function findSplitRow(img: InkImage, treble: Staff, bass: Staff, xa: number, xb: number): number {
   const from = Math.ceil(treble.bottom) + 2;
   const to = Math.floor(bass.top) - 2;
   const mid = (treble.bottom + bass.top) / 2;
-  let best = Math.round(mid);
-  let bestInk = Infinity;
+  const rows: number[] = [];
   for (let y = from; y <= to; y++) {
     let ink = 0;
     const off = y * img.width;
     for (let x = xa; x <= xb; x++) ink += img.ink[off + x];
-    if (ink < bestInk || (ink === bestInk && Math.abs(y - mid) < Math.abs(best - mid))) {
-      best = y;
-      bestInk = ink;
-    }
+    rows.push(ink);
   }
-  return best;
+  const least = Math.min(...rows);
+  // groups of blank bands [first row, last row]; bands of one group are split only by a dot
+  const groups: Array<Array<[number, number]>> = [];
+  rows.forEach((ink, i) => {
+    if (ink !== least) return;
+    const y = from + i;
+    const group = groups[groups.length - 1];
+    const band = group?.[group.length - 1];
+    if (band && y === band[1] + 1) band[1] = y;
+    else if (band && y - band[1] - 1 <= DOT_HEIGHT_SPACES * treble.spacing) group.push([y, y]);
+    else groups.push([[y, y]]);
+  });
+  if (groups.length === 0) return Math.round(mid);
+  const distance = ([a, b]: [number, number]) => Math.max(0, a - mid, mid - b);
+  const groupDistance = (g: Array<[number, number]>) => Math.min(...g.map(distance));
+  const nearest = groups.reduce((p, g) => (groupDistance(g) < groupDistance(p) ? g : p));
+  const [a, b] = nearest.reduce((p, band) => (band[1] - band[0] > p[1] - p[0] ? band : p));
+  return Math.floor((a + b) / 2);
 }

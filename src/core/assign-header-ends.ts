@@ -9,10 +9,14 @@ const COUNT_TOLERANCE_RATIO = 0.25;
 /** ...and with the ink at the same mean height (× s). */
 const POSITION_TOLERANCE_SPACES = 0.5;
 const MIN_POSITION_PX = 4;
+/** Glyph edges may be shifted this many px between systems (sub-pixel drawing, JPEG noise). */
+const EDGE_SHIFT_PX = 1;
+/** Only a mismatch at least this wide (× s) is different music; narrower ones are noise. */
+const MIN_MISMATCH_SPACES = 0.3;
 /** Systems whose staff size differs more than this (other device / zoom) are not compared. */
 const SPACING_TOLERANCE_RATIO = 0.05;
-/** Ignore rows higher than this above the treble staff (source bar numbers live there). */
-const COMPARE_ABOVE_SPACES = 1.6;
+/** Ignore rows higher than this above the treble staff: source bar numbers, "8" of octave clefs. */
+const COMPARE_ABOVE_SPACES = 1.3;
 /** Window margin below treble / around bass staff (× s); clefs reach ~1.6 s past the staff. */
 const COMPARE_BELOW_SPACES = 2;
 /** Leading white space kept in front of the first note of a bar (× s). */
@@ -53,16 +57,52 @@ function sameColumn(a: GlyphColumn, b: GlyphColumn, s: number): boolean {
   return Math.abs(a.meanY - b.meanY) <= POSITION_TOLERANCE_SPACES * s;
 }
 
-/** First dx (from x0) where two systems' column profiles stop matching. */
+/**
+ * First dx (from x0) where two systems' column profiles stop matching. Glyph edges that are
+ * a pixel off (anti-aliasing, JPEG screenshots) must not end the header in the middle of the
+ * clef, so neighbouring columns may match too and the mismatch has to last a few columns.
+ */
 function divergence(imgA: InkImage, a: GrandSystem, imgB: InkImage, b: GrandSystem): number {
   const s = systemSpacing(a);
   const max = Math.round(MAX_HEADER_SPACES * s);
+  const minRun = Math.max(2, Math.round(MIN_MISMATCH_SPACES * s));
+  const profiles = (img: InkImage, sys: GrandSystem) =>
+    Array.from({ length: max + EDGE_SHIFT_PX }, (_, dx) => columnProfile(img, sys, sys.x0 + dx));
+  const pa = profiles(imgA, a);
+  const pb = profiles(imgB, b);
+  // per staff: the two staves' glyph edges shift independently
+  const matches = (dx: number) =>
+    [0, 1].every((staff) => {
+      for (let d = -EDGE_SHIFT_PX; d <= EDGE_SHIFT_PX; d++) {
+        const other = pb[dx + d];
+        if (other && sameColumn(pa[dx][staff], other[staff], s)) return true;
+      }
+      return false;
+    });
+  let run = 0;
   for (let dx = 0; dx < max; dx++) {
-    const pa = columnProfile(imgA, a, a.x0 + dx);
-    const pb = columnProfile(imgB, b, b.x0 + dx);
-    if (!sameColumn(pa[0], pb[0], s) || !sameColumn(pa[1], pb[1], s)) return dx;
+    run = matches(dx) ? 0 : run + 1;
+    if (run >= minRun) return dx - run + 1;
   }
-  return max;
+  return max - run;
+}
+
+/**
+ * Pull the shared width back to the last column that has ink in EVERY system: thin marks
+ * after the header (a tie coming from the previous line) are too faint to count as a mismatch.
+ */
+function trimToSharedInk(systems: GrandSystem[], images: InkImage[], dx: number): number {
+  let end = dx;
+  while (end > 0 && !systems.every((s) => columnHasContent(images[s.imageIndex], s, s.x0 + end - 1))) end--;
+  return end;
+}
+
+/** First content column after the header glyph that ends around `glyphEnd`. */
+function nextContent(img: InkImage, sys: GrandSystem, glyphEnd: number): number {
+  let x = glyphEnd;
+  while (x < sys.x1 && columnHasContent(img, sys, x)) x++; // glyph may be a pixel wider here
+  while (x < sys.x1 && !columnHasContent(img, sys, x)) x++;
+  return x;
 }
 
 /**
@@ -116,10 +156,16 @@ export function assignHeaderEnds(systems: GrandSystem[], images: InkImage[]): vo
   const img = (sys: GrandSystem) => images[sys.imageIndex];
   const ref = systems[Math.min(1, systems.length - 1)];
   let commonDx: number;
+  let endsAtGlyph = false; // commonDx = right edge of the last header glyph
+  let comparable: GrandSystem[] = [];
   if (systems.length > 1) {
     const sRef = systemSpacing(ref);
-    const comparable = systems.filter((s) => s !== ref && Math.abs(systemSpacing(s) - sRef) <= SPACING_TOLERANCE_RATIO * sRef);
+    comparable = systems.filter((s) => s !== ref && Math.abs(systemSpacing(s) - sRef) <= SPACING_TOLERANCE_RATIO * sRef);
     commonDx = comparable.length ? Math.min(...comparable.map((s) => divergence(img(ref), ref, img(s), s))) : 0;
+    const trimmed = trimToSharedInk([ref, ...comparable], images, commonDx);
+    // no trimming = the systems differ inside their first notes; the walk-back below handles it
+    endsAtGlyph = trimmed > 0 && trimmed < commonDx;
+    if (endsAtGlyph) commonDx = trimmed;
   } else {
     // single system: header = the clef blob (first treble blob)
     const clef = firstBlob(img(ref), ref, 'treble', ref.x0 + 0.3 * systemSpacing(ref), ref.x1);
@@ -128,6 +174,7 @@ export function assignHeaderEnds(systems: GrandSystem[], images: InkImage[]): vo
   for (const sys of systems) {
     const s = systemSpacing(sys);
     let contentX = sys.x0 + commonDx;
+    if (endsAtGlyph && (sys === ref || comparable.includes(sys))) contentX = nextContent(img(sys), sys, contentX);
     // walk back to the end of the shared header's last glyph, then look for a time signature
     const tsEnd = timeSignatureEnd(img(sys), sys, snapIntoLeadingSpace(img(sys), sys, contentX) - 0.1 * s);
     if (tsEnd !== undefined) {
